@@ -38,8 +38,19 @@ jobs:
           HEADER_KEY: ${{ secrets.HEADER_KEY }}
           COOKIE: ${{ secrets.COOKIE }}
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
-        run: python main.py
-        timeout-minutes: 15     # 防止无限等待
+        run: |
+          python -u - <<'PY'
+          import faulthandler
+          import runpy
+
+          faulthandler.enable()
+          faulthandler.dump_traceback_later(60, repeat=True)
+          try:
+              runpy.run_path("main.py", run_name="__main__")
+          finally:
+              faulthandler.cancel_dump_traceback_later()
+          PY
+        timeout-minutes: 40     # 覆盖四次 300 秒等待，并预留请求时间
 
       - name: Commit and push results
         if: success()           # 只有成功才执行
@@ -58,3 +69,4 @@ jobs:
             git push --force-with-lease
             echo "Successfully pushed updates."
           fi
+
