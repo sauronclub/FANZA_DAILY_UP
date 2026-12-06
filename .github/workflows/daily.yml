@@ -1,8 +1,8 @@
 name: Daily Ranking
 
 on:
-  schedule:
-    - cron: '05 07 * * *'
+  # schedule:  # 已停用定时任务
+  #   - cron: '05 07 * * *'
   workflow_dispatch:
 
 jobs:
